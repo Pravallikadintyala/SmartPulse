@@ -1,167 +1,312 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Heart Disease Detection App</title>
-<!-- Use Flask's url_for to load CSS -->
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SmartPulse — Upload your ECG image and get instant AI-powered cardiac analysis." />
+  <title>SmartPulse — AI Cardiac Screening</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-  <!-- Header -->
+
+  <!-- ── Navbar ───────────────────────────────────────────── -->
   <header>
-    <h1 class="welcome-heading">Welcome to Our Heart Disease Detection App</h1>
-    <nav>
-      <ul class="navbar">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#UploadECG">Upload ECG</a></li>
-        <li><a href="#howitworks">How It Works</a></li>
-        <li><a href="#contact">Contact Us</a></li>
-        <li><a href="{{ url_for('logout') }}" style="color:#e7508f; font-weight:bold;">Sign Out</a></li>
-      </ul>
-    </nav>
+    <div class="header-inner">
+      <a href="#home" class="brand">
+        SmartPulse
+      </a>
+      <nav>
+        <ul class="navbar">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#howitworks">How It Works</a></li>
+          <li><a href="#UploadECG">Upload ECG</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li>
+            <button id="theme-toggle" aria-label="Toggle theme" title="Toggle light/dark mode"
+              style="background:none;border:none;padding:0 0.4rem;height:30px;cursor:pointer;font-size:1.1rem;color:var(--clr-muted);transition:var(--transition);margin-left:0.25rem;flex-shrink:0;opacity:0.7;"
+            >&#9788;</button>
+          </li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
-  <!-- Home Section -->
-  <section id="home">
-    <h2>Your Heart Health at Your Fingertips</h2>
-    <p>
-      Take charge of your heart health today! Our advanced AI-powered app brings hospital-grade ECG analysis right to your device.
-      Simply upload your ECG image and receive accurate insights about your heart’s condition in seconds.
+  <!-- ── Hero ─────────────────────────────────────────────── -->
+  <section id="home" style="text-align:center; padding-top: 3rem;">
+    <span class="hero-badge">See What Your Heart is Saying — Instant AI Diagnosis</span>
+    <h1 class="welcome-heading">Your Heart Health<br/>at Your Fingertips</h1>
+    <p style="font-size:1.1rem; max-width:580px;" class="fade-in-delay-1">
+      Upload an ECG image and receive instant, hospital-grade cardiac analysis
+      powered by machine learning — fast, accurate, and secure.
     </p>
-    <p>
-      Empower yourself with early detection and proactive care. Whether you’re a healthcare professional or just looking after your own heart,
-      our secure and reliable tool gives you the confidence to make informed decisions about your cardiovascular wellness.
-    </p>
-    <p>
-      Ready to know what your heart is saying? Upload your ECG image and discover the power of cutting-edge heart disease detection now!
-    </p>
+
+    <!-- Animated ECG SVG -->
+    <div class="ecg-container fade-in-delay-2">
+      <svg viewBox="0 0 700 120" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">
+        <defs>
+          <linearGradient id="ecgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#00d4ff;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#e7508f;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        <polyline
+          class="ecg-line"
+          fill="none"
+          stroke="url(#ecgGrad)"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          points="
+            0,60 40,60 55,60 60,20 65,100 70,10 78,95 85,60
+            120,60 160,60 175,60 180,20 185,100 190,10 198,95 205,60
+            240,60 280,60 295,60 300,20 305,100 310,10 318,95 325,60
+            360,60 400,60 415,60 420,20 425,100 430,10 438,95 445,60
+            480,60 520,60 535,60 540,20 545,100 550,10 558,95 565,60
+            600,60 640,60 655,60 660,20 665,100 670,10 678,95 685,60
+            700,60
+          "
+        />
+      </svg>
+    </div>
+
+    <a href="#UploadECG" class="hero-cta fade-in-delay-3">Analyse My ECG →</a>
   </section>
 
-  <!-- About Section -->
-  <section id="about">
-    <h2>About</h2>
-    <p>
-      Our mission is to provide fast, secure, and reliable heart disease detection using state-of-the-art deep learning techniques.
-      By analyzing ECG images with precision, we help people gain valuable insights into their cardiovascular health—anytime, anywhere.
-    </p>
-    <section id="about" class="about-section">
-  <h2> How Our ECG Classifier Works</h2>
-  <p style="text-align: center;">
-    Our AI system classifies ECG images into four key heart conditions. Click on each category below to learn more.<br>
-     🩺 Ready to discover what your ECG says. Upload now and get fast, intelligent results powered by deep learning.
+  <!-- ── Stats Bar ─────────────────────────────────────────── -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-number">4</span>
+      <span class="stat-label">Conditions Detected</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">ML</span>
+      <span class="stat-label">Random Forest Model</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">&lt;1s</span>
+      <span class="stat-label">Analysis Time</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">🔒</span>
+      <span class="stat-label">Secure & Private</span>
+    </div>
+  </div>
 
-  </p>
+  <!-- ── About Section ─────────────────────────────────────── -->
+  <section id="about">
+    <h2>ECG Condition Classifier</h2>
+    <p>
+      Our AI classifies ECG images into four cardiac conditions.
+      Click any card below to learn more about what each result means.
+    </p>
 
     <div class="interactive-cards">
-      <div class="card" onclick="toggleCard(this)">
+      <div class="card" id="card-normal">
         <h3>💚 Normal</h3>
         <div class="card-content">
-          <p>
-            A steady and healthy heartbeat with consistent waveforms and no abnormal electrical activity.
-          </p>
+          <p>A steady, healthy heartbeat with consistent waveforms and no abnormal electrical activity. The ECG shows regular rhythm and normal conduction pathways.</p>
         </div>
+        <span class="card-hint">Click to expand ↓</span>
       </div>
 
-      <div class="card" onclick="toggleCard(this)">
+      <div class="card" id="card-abnormal">
         <h3>⚠️ Abnormal Heartbeat</h3>
         <div class="card-content">
-          <p>
-            Shows signs of arrhythmias irregular rhythms such as skipped or extra beats. These may suggest underlying electrical issues.
-          </p>
+          <p>Signs of arrhythmia — irregular rhythms such as skipped or extra beats. These may indicate underlying electrical conduction issues requiring further evaluation.</p>
         </div>
+        <span class="card-hint">Click to expand ↓</span>
       </div>
 
-      <div class="card" onclick="toggleCard(this)">
-        <h3>🕰️ History of Myocardial Infarction</h3>
+      <div class="card" id="card-history-mi">
+        <h3>🕰️ History of MI</h3>
         <div class="card-content">
-          <p>
-            Evidence of a past heart attack. These ECG traces reflect scar tissue or damaged areas from prior cardiac events.
-          </p>
+          <p>Evidence of a past heart attack. These ECG traces reflect scar tissue or damaged areas from prior cardiac events, indicating the need for ongoing monitoring.</p>
         </div>
+        <span class="card-hint">Click to expand ↓</span>
       </div>
 
-      <div class="card" onclick="toggleCard(this)">
+      <div class="card" id="card-mi">
         <h3>🚨 Myocardial Infarction</h3>
         <div class="card-content">
-          <p>
-            Suggests an ongoing or very recent heart attack. The ECG reflects acute abnormalities needing urgent medical evaluation.
-          </p>
+          <p>Suggests an ongoing or very recent heart attack. The ECG reflects acute abnormalities requiring urgent medical evaluation and immediate intervention.</p>
         </div>
+        <span class="card-hint">Click to expand ↓</span>
       </div>
     </div>
-
   </section>
 
-
-    <!-- How It Works Section -->
+  <!-- ── How It Works ───────────────────────────────────────── -->
   <section id="howitworks">
-    
-    <p style="text-align: center;">
-      1️⃣ Upload an ECG image with dimensions 2500 × 1500 pixels.  <br />
-      2️⃣ Our AI model analyzes image using deep learning algorithms. <br />
-      3️⃣ You receive a clear report on your heart health. fast and easy!
-    </p>
-  </section>
+    <h2>How It Works</h2>
+    <p>Get your ECG analysis in three simple steps.</p>
 
-  <!-- Upload ECG Section -->
-  <section id="UploadECG" class="upload-ecg-section">
-    <h2>Upload ECG</h2>
-    <p>
-      Upload your ECG image here and get instant feedback on your heart condition. Our platform ensures your data is safe and your results are accurate.
-    </p>
-    <form id="ecgUploadForm" method="POST" enctype="multipart/form-data" action="/predict">
-      <label for="ecgFile" class="custom-file-upload">
-        Choose File
-      </label>
-      <input type="file" id="ecgFile" name="ecgFile" accept="image/*" required />
-      <button type="submit" class="upload-btn">Upload</button>
-    </form>
-    <small class="file-note">Supported formats: JPG, PNG. Max size: 5MB.</small>
-  </section>
-
-
-
-  <!-- Contact Us Section -->
-  <footer id="contact">
-    <h2>Contact Us</h2>
-    <p>Email: pravallika@gmail.com</p>
-    <p>Phone: +91 9182786202</p>
-    <div style="margin-top: 15px;">
-      <a href="{{ url_for('logout') }}" style="color:#e7508f; font-weight:bold; text-decoration:none;">
-        Sign Out
-      </a>
+    <div class="steps-row">
+      <div class="step-box">
+        <div class="step-num">1</div>
+        <div class="step-title">Upload ECG Image</div>
+        <p class="step-desc" style="text-align:center;">Upload a clear ECG image (JPG or PNG, 2500×1500 px recommended).</p>
+      </div>
+      <div class="step-box">
+        <div class="step-num">2</div>
+        <div class="step-title">AI Analysis</div>
+        <p class="step-desc" style="text-align:center;">Our Random Forest model processes the image using advanced feature extraction.</p>
+      </div>
+      <div class="step-box">
+        <div class="step-num">3</div>
+        <div class="step-title">Get Results</div>
+        <p class="step-desc" style="text-align:center;">Receive a clear, color-coded cardiac condition report in under a second.</p>
+      </div>
     </div>
+  </section>
+
+  <!-- ── Upload ECG Section ─────────────────────────────────── -->
+  <section id="UploadECG" style="padding-bottom:5rem;">
+    <div class="upload-ecg-section">
+      <h2>Upload ECG</h2>
+      <p>Drop your ECG image below or click to browse. Our AI will analyse it instantly.</p>
+
+      <form id="ecgUploadForm" method="POST" enctype="multipart/form-data" action="/predict">
+        <label for="ecgFile" class="drop-zone" id="drop-zone">
+          <span class="drop-zone-icon">🫀</span>
+          <span class="drop-zone-text">
+            <strong>Click to upload</strong> or drag & drop
+          </span>
+          <span class="file-selected" id="file-selected-label">✓ File selected</span>
+        </label>
+        <input type="file" id="ecgFile" name="ecgFile" accept="image/*" required />
+        <button type="submit" class="upload-btn" id="upload-submit-btn">⚡ Analyse ECG</button>
+      </form>
+      <small class="file-note">Supported: JPG, PNG · Max size: 5MB</small>
+    </div>
+  </section>
+
+  <!-- ── Scroll to Top ───────────────────────────────────────── -->
+  <button id="scroll-top-btn" aria-label="Back to top" title="Back to top"
+    style="
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 9999;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,212,255,0.4);
+      background: rgba(5,11,24,0.85);
+      backdrop-filter: blur(12px);
+      color: #00d4ff;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(0,212,255,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    "
+  >&#8679;</button>
+
+  <!-- ── Footer / Contact ──────────────────────────────────── -->
+  <footer id="contact">
+    <span class="footer-brand">SmartPulse</span>
+    <h2>Contact Us</h2>
+    <p>pravallikad730@gmail.com</p>
+    <p class="footer-copy">© 2025 SmartPulse. Built with ❤️ for better cardiac care.</p>
+    <p style="margin-top:0.75rem; font-size:0.78rem; color:rgba(232,237,245,0.35); max-width:600px; margin-left:auto; margin-right:auto; line-height:1.6;">
+      ⚠️ SmartPulse is intended for informational and research purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified cardiologist.
+    </p>
   </footer>
 
-  <!-- Use Flask's url_for to load JS if needed -->
+  <!-- ── Scripts ───────────────────────────────────────────── -->
   <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const links = document.querySelectorAll('a[href^="#"]');
-    links.forEach(link => {
-      link.addEventListener("click", function (e) {
-        const targetId = this.getAttribute("href");
-        const targetElement = document.querySelector(targetId);
-        if (targetElement) {
+    // Theme toggle
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById('theme-toggle');
+    const savedTheme = localStorage.getItem('sp-theme') || 'dark';
+    root.setAttribute('data-theme', savedTheme);
+    toggleBtn.textContent = savedTheme === 'light' ? '\u263D' : '\u2600';
+    toggleBtn.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('sp-theme', next);
+      toggleBtn.textContent = next === 'light' ? '\u263D' : '\u2600';
+    });
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
           e.preventDefault();
-          targetElement.scrollIntoView({ behavior: "smooth" });
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       });
     });
 
-    // Make all cards toggleable
-    const cards = document.querySelectorAll(".card");
-    cards.forEach(card => {
-      card.addEventListener("click", () => {
-        card.classList.toggle("open");
-      });
+    // Scroll-to-top button
+    const scrollBtn = document.getElementById('scroll-top-btn');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        scrollBtn.style.opacity = '1';
+        scrollBtn.style.pointerEvents = 'auto';
+        scrollBtn.style.transform = 'translateY(0)';
+      } else {
+        scrollBtn.style.opacity = '0';
+        scrollBtn.style.pointerEvents = 'none';
+        scrollBtn.style.transform = 'translateY(12px)';
+      }
     });
-  });
-</script>
-</body>
-</html>
+    scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    scrollBtn.addEventListener('mouseenter', () => scrollBtn.style.boxShadow = '0 0 30px rgba(0,212,255,0.55)');
+    scrollBtn.addEventListener('mouseleave', () => scrollBtn.style.boxShadow = '0 0 20px rgba(0,212,255,0.25)');
 
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => card.classList.toggle('open'));
+    });
+
+    // File input & drag-drop
+    const fileInput = document.getElementById('ecgFile');
+    const dropZone  = document.getElementById('drop-zone');
+    const fileLabel = document.getElementById('file-selected-label');
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) {
+        fileLabel.textContent = '✓ ' + fileInput.files[0].name;
+        fileLabel.style.display = 'block';
+        dropZone.style.borderColor = 'var(--clr-green)';
+      }
+    });
+
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      if (e.dataTransfer.files.length > 0) {
+        fileInput.files = e.dataTransfer.files;
+        fileLabel.textContent = '✓ ' + e.dataTransfer.files[0].name;
+        fileLabel.style.display = 'block';
+        dropZone.style.borderColor = 'var(--clr-green)';
+      }
+    });
+
+    // Sticky navbar active highlight on scroll
+    const sections = document.querySelectorAll('section[id], footer[id]');
+    const navLinks = document.querySelectorAll('.navbar a[href^="#"]');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(a => a.style.color = '');
+          const active = document.querySelector(`.navbar a[href="#${entry.target.id}"]`);
+          if (active) active.style.color = 'var(--clr-teal)';
+        }
+      });
+    }, { threshold: 0.4 });
+    sections.forEach(s => observer.observe(s));
+  </script>
 
 </body>
 </html>

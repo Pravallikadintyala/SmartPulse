@@ -22,36 +22,11 @@ def preprocess_image(file_path):
     return img
 
 @app.route('/')
-def login():
-    if 'logged_in' in session and session['logged_in']:
-        return redirect(url_for('home'))
-    return render_template('login.html')
-
-@app.route('/login', methods=['POST'])
-def do_login():
-    # Accept any username/password — no validation
-    username = request.form.get('email')
-    password = request.form.get('password')
-
-    # Just set session logged_in to True and redirect
-    session['logged_in'] = True
-    return redirect(url_for('home'))
-
-@app.route('/logout')
-def logout():
-    session.pop('logged_in', None)
-    return redirect(url_for('login'))
-
-@app.route('/home')
 def home():
-    if 'logged_in' not in session or not session['logged_in']:
-        return redirect(url_for('login'))
     return render_template('index.html')
 
 @app.route('/predict', methods=['POST'])
 def predict():
-    if 'logged_in' not in session or not session['logged_in']:
-        return redirect(url_for('login'))
 
     if 'ecgFile' not in request.files:
         return "No file uploaded", 400
@@ -71,23 +46,6 @@ def predict():
     result = categories[prediction]
 
     return render_template('result.html', prediction=result)
-
-@app.route('/register', methods=['GET', 'POST'])
-def register():
-    if request.method == 'POST':
-        email = request.form.get('email')
-        password = request.form.get('password')
-        confirm_password = request.form.get('confirm_password')
-
-        if password != confirm_password:
-            return render_template('register.html', error="Passwords do not match")
-
-        # TODO: Save user credentials in DB or file
-        # For now, redirect to login page
-        return redirect(url_for('login'))
-
-    return render_template('register.html')
-
 
 if __name__ == '__main__':
     app.run(debug=True)

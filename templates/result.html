@@ -1,154 +1,111 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Prediction Result</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="SmartPulse ECG analysis result — AI-powered cardiac condition classification." />
+  <title>Analysis Result — SmartPulse</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 
-<style>
-  /* General Styling */
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: url('https://res.cloudinary.com/dsvrimczh/image/upload/v1748947853/bg_xcwpue.jpg') no-repeat center center fixed;
-    background-size: cover;
-    color: #fff;
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  header {
-    width: 100%;
-    background: rgba(0, 0, 0, 0.7);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    padding: 1rem 2rem;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-    text-align: center;
-  }
-
-  .welcome-heading {
-    font-size: 3rem;
-    font-weight: 800;
-    background: linear-gradient(90deg, #e7508f, #288da7);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin: 3rem 0 2rem 0;
-    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
-    animation: fadeIn 1.5s ease forwards;
-    opacity: 0;
-  }
-
-  @keyframes fadeIn {
-    to {
-      opacity: 1;
-    }
-  }
-
-  /* Navbar Styling */
-  .navbar {
-    display: flex;
-    justify-content: center;
-    list-style: none;
-    padding: 0.75rem 1rem;
-    margin: 0;
-    background-color: black;
-    border-top: 2px solid #e7508f; /* pink border top */
-    border-bottom: 2px solid #e7508f; /* pink border bottom */
-  }
-
-  .navbar li {
-    margin: 0 15px;
-  }
-
-  .navbar a {
-    text-decoration: none;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    padding: 10px 5px;
-    border: none;
-    transition: color 0.3s ease, border-bottom 0.3s ease;
-  }
-
-  .navbar a:hover {
-    color: #e7508f;
-    border-bottom: 2px solid #288da7; /* blue underline on hover */
-  }
-
-  /* Remove blue outline from navbar links */
-  .navbar a:focus {
-    outline: none;
-  }
-
-  /* Container with prediction result */
-  .container {
-    background: rgba(0, 0, 0, 0.6);
-    padding: 2rem 3rem;
-    border-radius: 12px;
-    box-shadow: 0 8px 20px rgba(231, 80, 143, 0.4);
-    text-align: center;
-    width: 350px;
-    color: #fff;
-    margin: 3rem auto;
-    flex-shrink: 0;
-  }
-
-  h2 {
-    font-size: 2.2rem;
-    margin-bottom: 1rem;
-    background: linear-gradient(90deg, #e7508f, #288da7);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
-  }
-
-  p {
-    font-size: 1.2rem;
-    margin-bottom: 2rem;
-    color: #ddd;
-  }
-
-  strong {
-    color: #e7508f;
-    font-weight: 700;
-  }
-
-  a.button {
-    display: inline-block;
-    padding: 0.6rem 1.2rem;
-    background-color: #288da7;
-    color: #fff;
-    text-decoration: none;
-    border-radius: 8px;
-    font-weight: 600;
-    transition: background-color 0.3s ease, transform 0.3s ease;
-    box-shadow: 0 4px 8px rgba(40, 141, 167, 0.6);
-  }
-
-  a.button:hover {
-    background-color: #e7508f;
-    transform: translateY(-3px);
-  }
-
-  /* Remove blue outline from all buttons and links */
-  a:focus,
-  button:focus {
-    outline: none;
-  }
-</style>
-
+  <script>
+    // Map prediction string → display config (done in <head> so it's available immediately)
+    const RESULT_MAP = {
+      'Normal': {
+        icon: '💚',
+        cls: 'result-normal',
+        label: 'Normal',
+        desc: 'Great news! Your ECG shows a healthy, regular heartbeat with normal electrical activity and consistent waveforms. Continue maintaining a heart-healthy lifestyle.'
+      },
+      'Abnormal_Heartbeat': {
+        icon: '⚠️',
+        cls: 'result-abnormal',
+        label: 'Abnormal Heartbeat',
+        desc: 'Your ECG shows signs of irregular rhythm (arrhythmia). This may include skipped or extra beats indicating potential electrical conduction issues. Please consult a cardiologist.'
+      },
+      'History_of_MI': {
+        icon: '🕰️',
+        cls: 'result-history',
+        label: 'History of Myocardial Infarction',
+        desc: 'The ECG reflects patterns consistent with a previous heart attack. Scar tissue or prior cardiac damage is indicated. Regular follow-up with a cardiologist is strongly advised.'
+      },
+      'Myocardial_Infarction': {
+        icon: '🚨',
+        cls: 'result-mi',
+        label: 'Myocardial Infarction',
+        desc: 'Your ECG suggests signs of an acute or recent heart attack. This is a medical emergency. Please seek immediate medical attention or call emergency services.'
+      }
+    };
+  </script>
 </head>
-<body>
+<body class="result-body">
 
+  <div class="result-card" id="result-card">
+    <div class="result-icon-wrap" id="result-icon-wrap">
+      <span class="pulse-ring" id="pulse-ring-1"></span>
+      <span class="pulse-ring" id="pulse-ring-2"></span>
+      <span class="result-icon" id="result-icon">🫀</span>
+    </div>
 
-  <div class="container">
-    <h2>Prediction Result</h2>
-    <p>The model predicted: <strong>{{ prediction }}</strong></p>
-    <a class="button" href="/">Try Another Image</a>
+    <p class="result-title">Analysis Complete</p>
+    <h1 class="result-diagnosis" id="result-diagnosis">{{ prediction }}</h1>
+    <p class="result-description" id="result-description">
+      Processing your result…
+    </p>
+
+    <a class="result-action-btn" href="{{ url_for('home') }}" id="result-cta">← Analyse Another ECG</a>
   </div>
+
+  <script>
+    (function() {
+      const raw = "{{ prediction }}";
+      const cfg = RESULT_MAP[raw] || {
+        icon: '🫀',
+        cls: '',
+        label: raw.replace(/_/g, ' '),
+        desc: 'Please consult a qualified cardiologist to interpret your result.'
+      };
+
+      // Apply color class to body for glow effect
+      document.body.classList.add(cfg.cls);
+
+      // Update card content
+      document.getElementById('result-icon').textContent        = cfg.icon;
+      document.getElementById('result-diagnosis').textContent   = cfg.label;
+      document.getElementById('result-description').textContent = cfg.desc;
+
+      // Color the pulse rings
+      document.getElementById('result-icon-wrap').style.color = getComputedStyle(document.documentElement)
+        .getPropertyValue('--clr-' + (
+          cfg.cls === 'result-normal'   ? 'green'  :
+          cfg.cls === 'result-abnormal' ? 'yellow' :
+          cfg.cls === 'result-history'  ? 'orange' :
+          cfg.cls === 'result-mi'       ? 'red'    : 'teal'
+        ));
+
+      // Color the result card border & shadow based on condition
+      const card = document.getElementById('result-card');
+      const colorMap = {
+        'result-normal':   { border: 'rgba(0,229,160,0.3)',   shadow: 'rgba(0,229,160,0.15)'   },
+        'result-abnormal': { border: 'rgba(255,209,102,0.3)', shadow: 'rgba(255,209,102,0.15)' },
+        'result-history':  { border: 'rgba(255,140,66,0.3)',  shadow: 'rgba(255,140,66,0.15)'  },
+        'result-mi':       { border: 'rgba(255,77,109,0.3)',  shadow: 'rgba(255,77,109,0.15)'  }
+      };
+      if (colorMap[cfg.cls]) {
+        card.style.borderColor = colorMap[cfg.cls].border;
+        card.style.boxShadow   = `0 0 60px ${colorMap[cfg.cls].shadow}, 0 30px 80px rgba(0,0,0,0.5)`;
+      }
+
+      // Color the diagnosis text
+      const diagnosisEl = document.getElementById('result-diagnosis');
+      diagnosisEl.style.color = getComputedStyle(document.documentElement)
+        .getPropertyValue(
+          cfg.cls === 'result-normal'   ? '--clr-green'  :
+          cfg.cls === 'result-abnormal' ? '--clr-yellow' :
+          cfg.cls === 'result-history'  ? '--clr-orange' :
+          cfg.cls === 'result-mi'       ? '--clr-red'    : '--clr-teal'
+        );
+    })();
+  </script>
+
 </body>
 </html>
