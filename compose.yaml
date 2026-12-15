@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: .
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-local-development-key-change-before-deploying}
+      DATABASE_PATH: /data/smartpulse.sqlite3
+      UPLOAD_DIR: /uploads
+      COOKIE_SECURE: "0"
+    volumes:
+      - smartpulse-data:/data
+      - ./backend/uploads:/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "5000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  smartpulse-data:

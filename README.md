@@ -1,92 +1,75 @@
-# SmartPulse 
+# SmartPulse
 
-**SmartPulse** is an AI-powered web application that analyses ECG (Electrocardiogram) images to detect cardiovascular diseases early. It provides instant, accurate cardiac condition classification using a trained machine learning model — directly from your browser.
+SmartPulse is a Dockerized ECG image classification web app. Create an account, sign in, upload a JPG or PNG ECG image, view the bundled machine learning model's prediction, and revisit saved uploads in your profile. Predictions are informational only and are not medical diagnoses.
 
----
+## Tech stack
 
-## How to Start the App
+- **Frontend:** HTML, CSS, and browser JavaScript; served by Nginx. The frontend calls the API through Nginx at `/api`, so the browser uses one origin.
+- **Backend:** Python 3.13, Flask 3, Flask-WTF CSRF protection, and Gunicorn. The REST API handles signup, sign-in/out, profile, image upload, predictions, and per-user history.
+- **Machine learning and image processing:** scikit-learn 1.6.1, joblib, NumPy, and headless OpenCV. The app loads the bundled Random Forest model from `backend/models/ecg_rf_model.pkl`; you do not need the training dataset to run it.
+- **Database and files:** SQLite stores accounts and prediction records. Uploaded images are saved under `backend/uploads/` when using Docker Compose.
+- **Containers:** Docker Compose builds and runs separate frontend (Nginx) and backend (Flask/Gunicorn) services. The backend listens on its internal port 8000; the app is exposed at `http://localhost:5000`.
 
-### Prerequisites
+## Start after cloning
 
-Make sure you have **Python 3.8+** installed. Then install the required dependencies:
+Install Git and Docker Desktop, start Docker Desktop, then run these commands from PowerShell:
 
-```bash
-pip install flask opencv-python numpy joblib scikit-learn werkzeug
-```
-
-### Run the App
-
-```bash
-# 1. Navigate to the project folder
+```powershell
+git clone https://github.com/Pravallikadintyala/SmartPulse.git
 cd SmartPulse
-
-# 2. Start the Flask development server
-python app.py
+Copy-Item .env.example .env
+notepad .env
 ```
 
-Then open your browser and visit:
+In `.env`, replace the example `SECRET_KEY` with a long, random private value and save the file. Then build and start the app:
 
+```powershell
+docker compose up --build -d
 ```
-http://127.0.0.1:5000
+
+Open [http://localhost:5000](http://localhost:5000). Create an account on the sign-up page, then sign in to upload an ECG. Docker downloads the base images and installs the Python dependencies during the first build; no local Python installation or separate database setup is needed. Uploads must be JPG or PNG and no larger than 5 MB.
+
+Useful commands, run from the repository root:
+
+```powershell
+docker compose logs -f          # Follow frontend and backend logs
+docker compose down             # Stop and remove the containers
+docker compose up -d            # Start again after stopping
+docker compose up --build -d    # Rebuild after changing app code or dependencies
 ```
 
-The app opens directly on the home page — there is no login or registration step.
+The Compose project uses a named Docker volume, `smartpulse-data`, for SQLite data. Accounts and prediction history remain after stopping containers or rebuilding. Uploaded images are stored in `backend/uploads/`. To intentionally erase the database and all saved accounts/history, run `docker compose down -v`; this cannot be undone.
 
----
+## Repository layout
 
-##  Algorithm Used
-
-### Random Forest Classifier
-
-SmartPulse uses a **Random Forest** ensemble learning algorithm trained on ECG image data.
-
-| Step | Details |
-|------|---------|
-| **Input** | ECG image (JPG/PNG), resized to 128×128 pixels (grayscale) |
-| **Feature Extraction** | Raw pixel values flattened into a 1D feature vector (16,384 features) |
-| **Model** | `RandomForestClassifier` with `n_estimators=100`, `random_state=42` |
-| **Train/Test Split** | 80% training / 20% testing |
-| **Output** | One of 4 cardiac condition classes |
-
----
-
-##  Detected Conditions
-
-| Condition | Description |
-|-----------|-------------|
-| **Normal** | Healthy heartbeat with regular rhythm and normal electrical activity |
-| **Abnormal Heartbeat** | Signs of arrhythmia — irregular or skipped beats |
-| **History of MI** | Evidence of a past myocardial infarction (heart attack) |
-| **Myocardial Infarction** | Acute heart attack — requires immediate medical attention |
-
----
-
-##  Project Structure
-
-```
+```text
 SmartPulse/
-├── app.py                  # Flask web application (routes: / and /predict)
-├── ECG_Classifier.py       # Model training script
-├── predict_ecg.py          # Standalone script for testing predictions on a single image
-├── ecg_rf_model.pkl        # Pre-trained Random Forest model
-├── static/
-│   └── style.css           # UI design system (interactivity is inline in the templates)
-├── templates/
-│   ├── index.html          # Home page — hero, about, how-it-works, upload form
-│   └── result.html         # Prediction result page
-└── uploads/                # Uploaded ECG images (auto-created)
+├── backend/
+│   ├── api.py                 # Flask REST API and prediction flow
+│   ├── db.py                  # SQLite connection and schema initialization
+│   ├── run.py                 # Optional local API entry point
+│   ├── wsgi.py                # Gunicorn application entry point
+│   ├── requirements.txt       # Pinned Python dependencies
+│   ├── models/                # Bundled serialized ECG classifier
+│   ├── scripts/               # Legacy training and standalone prediction scripts
+│   ├── data/                  # Legacy dataset reference; not needed to run
+│   └── uploads/               # Uploaded ECG images (runtime data)
+├── frontend/
+│   ├── index.html             # Sign-in landing page
+│   ├── signup.html            # Account creation
+│   ├── dashboard.html         # Authenticated upload and home page
+│   ├── profile.html           # Account details and upload history
+│   ├── result.html            # Prediction result and safety notice
+│   ├── *.js, style.css        # Browser behavior and shared styling
+│   ├── Dockerfile             # Nginx frontend image
+│   ├── nginx.conf             # Static serving and API reverse proxy
+│   └── archive/               # Older frontend files, excluded from image
+├── Dockerfile                 # Python/Gunicorn backend image
+├── compose.yaml               # Frontend, backend, and persistent DB volume
+├── .env.example               # Local environment variable template
+└── .dockerignore              # Files excluded from Docker build contexts
 ```
 
----
+## Configuration and safety
 
-##  Tech Stack
-
-- **Backend:** Python, Flask
-- **ML Model:** scikit-learn (Random Forest)
-- **Image Processing:** OpenCV, NumPy
-- **Frontend:** HTML5, Vanilla CSS, JavaScript
-- **Model Serialization:** joblib
-
----
-
-> ⚠️ *SmartPulse is a research/demo tool and is not a substitute for professional medical diagnosis. Always consult a qualified cardiologist.*
+Keep `.env` private and never commit secrets. Compose reads `SECRET_KEY` from that file; set `COOKIE_SECURE=1` only when serving through HTTPS (the local Compose setup uses HTTP). SQLite is initialized automatically by the backend. SmartPulse is a research/demo project: a model prediction can be incorrect and must not guide treatment or other medical decisions. Consult a qualified cardiologist about ECG results; seek urgent care for urgent symptoms.

@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+*.py[cod]
+backend/uploads/*
+frontend/archive/
+backend/data/
+.env
+*.sqlite3

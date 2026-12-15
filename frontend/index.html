@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sign in to SmartPulse to classify ECG images and review your saved results.">
+  <title>Sign in · SmartPulse</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="common.js"></script>
+  <script defer src="signin.js"></script>
+</head>
+<body class="result-body auth-page">
+  <main class="auth-layout">
+    <section class="auth-story" aria-labelledby="auth-story-title">
+      <a class="brand auth-brand" href="/">SmartPulse</a>
+      <p class="hero-badge">Meet SmartPulse</p>
+      <h1 id="auth-story-title">Get to know the patterns in your ECG.</h1>
+      <p class="auth-intro">Upload an ECG image and SmartPulse will show the class its model recognizes. Your result is saved to your profile, ready to revisit whenever you sign in.</p>
+
+      <div class="ecg-visual" aria-hidden="true">
+        <svg viewBox="0 0 760 150" role="presentation">
+          <defs>
+            <linearGradient id="traceGradient" x1="0" x2="1">
+              <stop offset="0%" stop-color="#00d4ff" />
+              <stop offset="100%" stop-color="#e7508f" />
+            </linearGradient>
+          </defs>
+          <path class="ecg-grid" d="M0 30H760M0 75H760M0 120H760M95 0V150M190 0V150M285 0V150M380 0V150M475 0V150M570 0V150M665 0V150" />
+          <path class="ecg-line" d="M0 76H115L140 76L153 66L166 86L180 76H255L278 76L293 24L311 126L328 53L344 76H420L446 76L460 67L473 85L487 76H555L580 76L596 28L614 124L632 52L647 76H760" />
+        </svg>
+        <span class="ecg-glow"></span>
+      </div>
+
+      <div class="auth-highlights">
+        <article><span class="highlight-icon">↗</span><div><h2>1. Upload your ECG</h2><p>Choose a JPG or PNG image of an ECG to get started.</p></div></article>
+        <article><span class="highlight-icon">✳</span><div><h2>2. See the model’s result</h2><p>SmartPulse sorts the image into one of four classes: Normal, Abnormal Heartbeat, History of MI, or Myocardial Infarction.</p></div></article>
+        <article><span class="highlight-icon">◷</span><div><h2>3. Come back to it</h2><p>Your profile keeps a history of uploaded filenames and their results.</p></div></article>
+      </div>
+      <p class="auth-disclaimer">SmartPulse is a learning/demo tool. Its model result is not a diagnosis or a substitute for medical advice.</p>
+    </section>
+
+    <section class="auth-panel" aria-labelledby="signin-title">
+      <div class="result-card auth-card">
+        <p class="auth-eyebrow">Your SmartPulse account</p>
+        <h2 id="signin-title">Sign in</h2>
+        <p class="result-description">Welcome back. Sign in to continue to your ECG workspace.</p>
+        <p class="form-message" data-message hidden role="alert"></p>
+        <form id="signin-form" class="auth-form">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <button class="result-action-btn" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="result-description auth-switch">New to SmartPulse? <a href="signup.html">Create an account</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
