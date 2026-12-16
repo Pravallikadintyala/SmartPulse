@@ -24,7 +24,7 @@ ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 
 
 def create_app():
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=str(ROOT / "frontend"), static_url_path="")
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", "local-only-change-this-secret"),
         SESSION_COOKIE_HTTPONLY=True,
@@ -37,6 +37,10 @@ def create_app():
 
     import joblib
     model = joblib.load(MODEL_PATH)
+
+    @app.get("/")
+    def home():
+        return app.send_static_file("index.html")
 
     @app.get("/api/health")
     def health():
